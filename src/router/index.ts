@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
+import { useOpenGraph } from '@/composables/useOpenGraph'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -126,6 +127,12 @@ router.beforeEach(async (to) => {
     to.path !== '/login'
   ) {
     return { path: '/choose-nickname' }
+  }
+})
+
+router.afterEach((to, from, failure) => {
+  if (!failure && to.name !== from.name) {
+    useOpenGraph().resetMeta()
   }
 })
 

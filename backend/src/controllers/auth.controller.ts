@@ -58,7 +58,7 @@ export const authController = new Elysia({ prefix: '/api/auth' })
   // Helper to extract authenticated user payload from HttpOnly Cookie or Bearer header
   .derive(async ({ bearer, cookie, jwt }) => {
     const rawCookie = cookie[AUTH_COOKIE_NAME]?.value;
-    const token = (typeof rawCookie === 'string' && rawCookie ? rawCookie : null) || bearer;
+    const token = bearer || (typeof rawCookie === 'string' && rawCookie ? rawCookie : null);
     if (!token) {
       return { currentUser: null };
     }

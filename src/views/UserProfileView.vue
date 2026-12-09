@@ -54,6 +54,7 @@ async function loadProfile(identifier: string) {
       throw new Error(`Error al obtener perfil: ${res.status}`)
     }
     const data = await res.json()
+    if (route.name !== 'user-profile' || String(route.params.id) !== identifier) return
     profile.value = data
 
     // Canonical URL update: If user accessed via UUID or different casing, replace URL with nickname
