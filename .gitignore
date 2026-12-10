@@ -57,3 +57,6 @@ backend/logs/
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
+
+# Agent skills
+/.agents/skills/
