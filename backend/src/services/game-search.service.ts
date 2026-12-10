@@ -308,33 +308,38 @@ export class GameSearchService {
 
   /**
    * Fetches the most anticipated upcoming games with countdown dates and hypes.
-   * Prioritizes the curated showcase games matching the landing page design.
+   * Uses live IGDB data with a short-lived in-memory cache.
    */
   public static async getAnticipatedGames(
     limit: number = 4,
     customSql?: SqlClient
   ): Promise<AnticipatedGame[]> {
-    const cacheKey = `__anticipated__::${limit}`;
-    const sql = customSql || getDatabase();
+    const cacheKey = `__anticipated_live_v2__::${limit}`;
 
     // 1. Check in-memory fast LRU cache
     const memoryCached = SearchCacheService.get(cacheKey, limit);
     if (memoryCached !== null) {
-      return memoryCached as AnticipatedGame[];
+      const upcoming = (memoryCached as AnticipatedGame[]).filter(
+        (game) => typeof game.target_timestamp === 'number' && game.target_timestamp > Date.now()
+      );
+      if (upcoming.length === memoryCached.length) return upcoming;
     }
 
-    // 2. Check persistent PostgreSQL search_cache table
-    const dbCached = await SearchCacheService.getDb(cacheKey, sql);
-    if (dbCached !== null) {
-      SearchCacheService.set(cacheKey, limit, dbCached);
-      return dbCached as AnticipatedGame[];
+    // Release dates change, so do not use the long-lived persistent search cache.
+    if (!ENV.TWITCH_CLIENT_ID || !ENV.TWITCH_CLIENT_SECRET) return [];
+    try {
+      const games = await new IgdbAdapter().getAnticipatedGames(limit) as AnticipatedGame[];
+      const upcoming = games.filter(
+        (game) => typeof game.target_timestamp === 'number' && game.target_timestamp > Date.now()
+      );
+      SearchCacheService.set(cacheKey, limit, upcoming);
+      return upcoming;
+    } catch (err) {
+      logger.warn('Failed to fetch anticipated games from IGDB', {
+        error: err instanceof Error ? err.message : err,
+      });
+      return [];
     }
-
-    // Curated showcase list matching user landing design
-    const curated = this.ANTICIPATED_GAMES_FALLBACK.slice(0, limit);
-    SearchCacheService.set(cacheKey, limit, curated);
-    await SearchCacheService.setDb(cacheKey, curated, sql);
-    return curated;
   }
 
   // Canonical mappings for legacy seed IDs (from previous RAWG integration)

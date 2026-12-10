@@ -2,6 +2,7 @@
 import { ref, onMounted, onUnmounted } from 'vue';
 import { RouterView, useRouter, useRoute } from 'vue-router';
 import Navbar from '@/components/common/Navbar.vue';
+import BrandLogo from '@/components/common/BrandLogo.vue';
 import Footer from '@/components/common/Footer.vue';
 import ToastContainer from '@/components/common/ToastContainer.vue';
 import FavoriteGamesModal from '@/components/auth/FavoriteGamesModal.vue';
@@ -65,9 +66,7 @@ onUnmounted(() => {
         aria-busy="true"
       >
         <div class="flex flex-col items-center gap-6 select-none animate-pulse">
-          <div class="font-brand text-6xl sm:text-7xl tracking-wider leading-none" :style="{ color: 'var(--app-text)' }">
-            NEXT<span :style="{ color: 'var(--app-primary)' }">.g</span>
-          </div>
+          <BrandLogo class="w-52 sm:w-64" />
           <div class="flex items-center gap-3">
             <span class="w-3 h-3 rounded-full animate-ping" :style="{ backgroundColor: 'var(--app-primary)' }"></span>
             <span class="text-xs font-mono font-bold tracking-widest uppercase" :style="{ color: 'var(--app-text-muted)' }">

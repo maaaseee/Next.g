@@ -256,6 +256,7 @@ async function loadGame(idOrSlug: string | number) {
   error.value = null
   try {
     const data = await gamesStore.fetchGameDetails(idOrSlug)
+    if (route.name !== 'game-detail' || String(route.params.id) !== String(idOrSlug)) return
     if (!data) {
       error.value = 'No se encontró la información del videojuego solicitado.'
     } else {

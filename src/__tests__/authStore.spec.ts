@@ -1,12 +1,16 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { useAuthStore } from '../stores/authStore';
+import { usePreferencesStore } from '../stores/preferencesStore';
+import { useGamesStore } from '../stores/gamesStore';
 
 describe('useAuthStore (Cookie-based Auth)', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     localStorage.clear();
   });
+
+  afterEach(() => vi.unstubAllGlobals());
 
   it('initializes with unauthenticated state', () => {
     const auth = useAuthStore();
@@ -26,10 +30,51 @@ describe('useAuthStore (Cookie-based Auth)', () => {
     expect(auth.isOnboardingModalOpen).toBe(false);
   });
 
-  it('does not expose JWT tokens in authHeader (relies on HttpOnly cookies)', () => {
+  it('uses the session token as a fallback when cookies are unavailable', () => {
     const auth = useAuthStore();
     auth.token = 'mock-jwt-token-123';
-    expect(auth.authHeader).toEqual({});
+    expect(auth.authHeader).toEqual({ Authorization: 'Bearer mock-jwt-token-123' });
+  });
+
+  it('sends the session token when confirming a social nickname', async () => {
+    const auth = useAuthStore();
+    auth.token = 'oauth-token';
+    auth.user = { id: 'user-1', name: 'suggested', avatar_url: null, provider: 'github', onboarded: false };
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ user: { name: 'gamer' } }) });
+    vi.stubGlobal('fetch', fetchMock);
+
+    expect(await auth.updateNickname('gamer')).toBe(true);
+    expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining('/api/users/me'), expect.objectContaining({
+      headers: expect.objectContaining({ Authorization: 'Bearer oauth-token' }),
+    }));
+    expect(auth.user.name).toBe('gamer');
+  });
+
+  it('authenticates setup and does not mark it complete on failure', async () => {
+    const auth = useAuthStore();
+    auth.token = 'oauth-token';
+    auth.user = { id: 'user-1', name: 'gamer', avatar_url: null, provider: 'github', onboarded: false };
+    const fetchMock = vi.fn().mockResolvedValue({ ok: false, json: async () => ({ message: 'Unauthorized' }) });
+    vi.stubGlobal('fetch', fetchMock);
+
+    expect(await usePreferencesStore().completeSetup()).toBe(false);
+    expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining('/api/auth/complete-setup'), expect.objectContaining({
+      headers: expect.objectContaining({ Authorization: 'Bearer oauth-token' }),
+    }));
+    expect(auth.user.onboarded).toBe(false);
+  });
+
+  it('sends the session token when loading the library', async () => {
+    const auth = useAuthStore();
+    auth.token = 'oauth-token';
+    auth.user = { id: 'user-1', name: 'gamer', avatar_url: null, provider: 'github', onboarded: true };
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => [], headers: new Headers() });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await useGamesStore().fetchGames();
+    expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining('/api/games?'), expect.objectContaining({
+      headers: expect.objectContaining({ Authorization: 'Bearer oauth-token' }),
+    }));
   });
 
   it('clears state on logout', async () => {

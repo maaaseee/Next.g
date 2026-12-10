@@ -95,14 +95,17 @@ export const usePreferencesStore = defineStore('preferences', () => {
           credentials: 'include',
           headers: {
             'Content-Type': 'application/json',
+            ...authStore.authHeader,
           },
         });
 
-        if (res.ok) {
-          const data = await res.json();
-          if (data.user && authStore.user) {
-            authStore.user.onboarded = true;
-          }
+        if (!res.ok) {
+          const data = await res.json().catch(() => null);
+          throw new Error(data?.message || 'No se pudo completar la configuración.');
+        }
+        const data = await res.json();
+        if (data.user && authStore.user) {
+          authStore.user.onboarded = true;
         }
       } else if (authStore.user) {
         authStore.user.onboarded = true;
@@ -116,11 +119,8 @@ export const usePreferencesStore = defineStore('preferences', () => {
 
       return true;
     } catch (err) {
-      console.warn('[PreferencesStore] Error completing setup via API, applying locally:', err);
-      if (authStore.user) {
-        authStore.user.onboarded = true;
-      }
-      return true;
+      toast.error(err instanceof Error ? err.message : 'No se pudo completar la configuración.');
+      return false;
     } finally {
       saving.value = false;
     }

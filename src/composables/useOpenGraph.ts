@@ -53,11 +53,7 @@ export function useOpenGraph() {
   }
 
   function resetMeta() {
-    setMeta({
-      title: 'NEXT.g — Backlog & Ruleta Gamer',
-      description: 'Organiza tu backlog de videojuegos pendientes y elige tu próxima aventura al azar con la ruleta gamer comunitaria.',
-      image: '/og-image.png',
-    });
+    setMeta({});
   }
 
   return {

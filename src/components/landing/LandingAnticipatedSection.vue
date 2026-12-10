@@ -33,6 +33,10 @@ defineProps<{
       </span>
     </div>
 
+    <p v-else-if="!anticipatedGames.length" class="py-10 text-sm text-white/60">
+      No hay próximos lanzamientos disponibles en este momento.
+    </p>
+
     <!-- Grid of Anticipated Games -->
     <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
       <LandingAnticipatedCard
