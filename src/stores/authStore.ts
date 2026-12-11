@@ -26,10 +26,13 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   /**
-   * Authentication is handled via HttpOnly Cookies (`credentials: 'include'`).
-   * Kept as an empty object getter for backwards compatibility without exposing tokens in JS headers.
+   * Send the existing session token on authenticated requests so they also work
+   * in browsers that block cross-site cookies.
    */
-  const authHeader = computed<Record<string, string>>(() => ({}));
+  const authHeader = computed<Record<string, string>>((): Record<string, string> => {
+    if (token.value) return { Authorization: `Bearer ${token.value}` };
+    return {};
+  });
 
   function openOnboardingModal() {
     isOnboardingModalOpen.value = true;

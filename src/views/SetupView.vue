@@ -37,13 +37,15 @@ async function handleSave() {
   preferencesStore.setReducedMotion(reducedMotion.value)
   gamesStore.activeTab = selectedDefaultTab.value
 
-  await preferencesStore.completeSetup(false)
-  router.push('/library')
+  if (await preferencesStore.completeSetup(false)) {
+    router.push('/library')
+  }
 }
 
 async function handleSkip() {
-  await preferencesStore.completeSetup(true)
-  router.push('/library')
+  if (await preferencesStore.completeSetup(true)) {
+    router.push('/library')
+  }
 }
 </script>
 

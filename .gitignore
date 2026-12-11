@@ -15,6 +15,7 @@ coverage
 *.local
 
 # Editor directories and files
+.agents/skills/
 .vscode/*
 !.vscode/extensions.json
 .idea
@@ -57,3 +58,6 @@ backend/logs/
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
+
+# Agent skills
+/.agents/skills/

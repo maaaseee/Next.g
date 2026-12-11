@@ -163,6 +163,7 @@ export const useGamesStore = defineStore('games', () => {
       const url = getApiUrl(`/api/games?limit=${PAGE_SIZE}&offset=${offset}`);
       const res = await fetch(url, {
         credentials: 'include',
+        headers: authStore.authHeader,
       });
       if (!res.ok) throw new Error(`Error al obtener juegos: ${res.status}`);
 
@@ -261,7 +262,7 @@ export const useGamesStore = defineStore('games', () => {
           const res = await fetch(getApiUrl('/api/games'), {
             method: 'POST',
             credentials: 'include',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', ...authStore.authHeader },
             body: JSON.stringify({ ...game, status: game.status }),
             signal: controller.signal,
           });
@@ -326,7 +327,7 @@ export const useGamesStore = defineStore('games', () => {
       const res = await fetch(getApiUrl('/api/games'), {
         method: 'POST',
         credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authStore.authHeader },
         body: JSON.stringify({ ...optimistic, status: targetStatus }),
       });
       if (!res.ok) throw new Error(`Error al guardar: ${res.status}`);
@@ -366,6 +367,7 @@ export const useGamesStore = defineStore('games', () => {
       const res = await fetch(getApiUrl(`/api/games/${id}`), {
         method: 'DELETE',
         credentials: 'include',
+        headers: authStore.authHeader,
       });
       if (!res.ok) throw new Error(`Error al eliminar: ${res.status}`);
       toast.info(`${targetTitle} eliminado de la biblioteca`);

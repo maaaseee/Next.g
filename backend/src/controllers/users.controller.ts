@@ -22,7 +22,7 @@ export const usersController = new Elysia({ prefix: '/api/users' })
   )
   .derive(async ({ bearer, cookie, jwt }) => {
     const rawCookie = cookie[AUTH_COOKIE_NAME]?.value;
-    const token = (typeof rawCookie === 'string' && rawCookie ? rawCookie : null) || bearer;
+    const token = bearer || (typeof rawCookie === 'string' && rawCookie ? rawCookie : null);
     if (!token) {
       return { currentUserId: null };
     }

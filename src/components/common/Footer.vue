@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router';
+import BrandLogo from './BrandLogo.vue';
 import { Code2, ExternalLink, Github, Sparkles } from 'lucide-vue-next';
 
 const APP_VERSION = __APP_VERSION__;
@@ -20,9 +21,7 @@ const CURRENT_YEAR = new Date().getFullYear();
         <div class="flex flex-col sm:flex-row items-center sm:items-start gap-3 text-center sm:text-left">
           <div>
             <div class="flex items-center justify-center sm:justify-start gap-2">
-              <span class="font-brand text-3xl tracking-wider" :style="{ color: 'var(--app-text)' }">
-                NEXT<span :style="{ color: 'var(--app-primary)' }">.g</span>
-              </span>
+              <BrandLogo class="w-32" />
               <span
                 class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border"
                 :style="{

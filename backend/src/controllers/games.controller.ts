@@ -29,7 +29,7 @@ export const gamesController = new Elysia({ prefix: '/api/games' })
   )
   .derive(async ({ bearer, cookie, jwt }) => {
     const rawCookie = cookie[AUTH_COOKIE_NAME]?.value;
-    const token = (typeof rawCookie === 'string' && rawCookie ? rawCookie : null) || bearer;
+    const token = bearer || (typeof rawCookie === 'string' && rawCookie ? rawCookie : null);
     if (!token) {
       return { userId: null };
     }

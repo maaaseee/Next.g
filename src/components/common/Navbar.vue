@@ -13,6 +13,7 @@ import {
 import { RouterLink, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { useGamesStore } from '@/stores/gamesStore'
+import BrandLogo from './BrandLogo.vue'
 
 const route = useRoute()
 const authStore = useAuthStore()
@@ -62,14 +63,7 @@ onUnmounted(() => {
         to="/"
         class="flex items-center gap-2.5 group focus:outline-hidden focus-visible:ring-2 focus-visible:ring-(--app-primary) rounded p-1"
       >
-        <div>
-          <span
-            class="font-brand text-4xl mb-1 tracking-wider block leading-none select-none"
-            :style="{ color: 'var(--app-text)' }"
-          >
-            NEXT<span :style="{ color: 'var(--app-primary)' }">.g</span>
-          </span>
-        </div>
+        <BrandLogo class="w-28 sm:w-36" />
       </RouterLink>
 
       <!-- Navigation Links (Centered at exactly 50% of the bar/screen) -->
